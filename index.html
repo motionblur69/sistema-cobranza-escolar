@@ -3,22 +3,99 @@
 <head>
     <meta charset="UTF-8">
     <title>Sistema de Cobranza Escolar</title>
+    <style>
+       
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6; /* Fondo gris claro */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .contenedor {
+            background-color: #ffffff;
+            padding: 30px 40px;
+            border-radius: 10px; /* Bordes redondeados */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); /* Sombra sutil */
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #555;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            background-color: #007bff; /* Azul moderno */
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease; /* Animación de color */
+        }
+
+        button:hover {
+            background-color: #0056b3; /* Azul más oscuro al pasar el mouse */
+        }
+
+        #resultado {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            color: #333;
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
-    <h2>Sistema de Cobranza y Becas</h2>
     
-    <label>Promedio (0 - 100):</label>
-    <input type="number" id="promedio"><br><br>
-    
-    <label>Costo de colegiatura ($):</label>
-    <input type="number" id="colegiatura"><br><br>
-    
-    <label>Meses a financiar:</label>
-    <input type="number" id="meses"><br><br>
-    
-    <button onclick="calcular()">Calcular</button>
-    
-    <p id="resultado"></p>
+    <div class="contenedor">
+        <h2>Cobranza y Becas</h2>
+        
+        <label>Promedio (0 - 100):</label>
+        <input type="number" id="promedio" placeholder="Ej. 90">
+        
+        <label>Costo de colegiatura ($):</label>
+        <input type="number" id="colegiatura" placeholder="Ej. 5000">
+        
+        <label>Meses a financiar:</label>
+        <input type="number" id="meses" placeholder="Ej. 6">
+        
+        <button onclick="calcular()">Calcular</button>
+        
+        <p id="resultado">Esperando datos...</p>
+    </div>
 
     <script>
         function calcular() {
@@ -27,33 +104,37 @@
             let meses = parseInt(document.getElementById("meses").value);
             let resultado = document.getElementById("resultado");
             
+            // Si el usuario deja un campo vacío, le avisamos
+            if(isNaN(promedio) || isNaN(colegiatura) || isNaN(meses)) {
+                resultado.innerHTML = "Por favor, llena todos los campos.";
+                resultado.style.backgroundColor = "#ffdddd"; // Fondo rojito de error
+                return;
+            }
+            
             if (promedio >= 86) {
+                resultado.style.backgroundColor = "#d4edda"; // Fondo verde de éxito
                 let porcentaje = 0;
                 
-                if (promedio >= 95) {
-                    porcentaje = 100;
-                } else if (promedio >= 90) {
-                    porcentaje = 80;
-                } else if (promedio >= 86) {
-                    porcentaje = 60;
-                }
+                if (promedio >= 95) porcentaje = 100;
+                else if (promedio >= 90) porcentaje = 80;
+                else if (promedio >= 86) porcentaje = 60;
                 
                 let descuento = colegiatura * (porcentaje / 100);
                 let totalPagar = colegiatura - descuento;
                 
-                resultado.innerHTML = "Apto para beca del " + porcentaje + "%.<br>" +
+                resultado.innerHTML = "<strong>Apto para beca del " + porcentaje + "%</strong><br><br>" +
                                       "Costo original: $" + colegiatura + "<br>" +
-                                      "Costo con descuento: $" + totalPagar;
+                                      "Total a pagar: <strong>$" + totalPagar + "</strong>";
             } else {
+                resultado.style.backgroundColor = "#fff3cd"; // Fondo amarillo de aviso
                 let tasaInteres = 0.05; 
                 let totalConInteres = colegiatura + (colegiatura * tasaInteres);
                 let pagoMensual = totalConInteres / meses;
                 
                 resultado.innerHTML = "No aplica para beca.<br><br>" +
-                                      "<strong>Opción de Financiamiento:</strong><br>" +
-                                      "Costo original (sin interés): $" + colegiatura + "<br>" +
-                                      "Costo total financiado (con 5% de interés): $" + totalConInteres + "<br>" +
-                                      "Pago mensual a " + meses + " meses: $" + pagoMensual.toFixed(2);
+                                      "<strong>Financiamiento (" + meses + " meses):</strong><br>" +
+                                      "Costo total (+5% de interés): $" + totalConInteres + "<br>" +
+                                      "Pago mensual: <strong>$" + pagoMensual.toFixed(2) + "</strong>";
             }
         }
     </script>
