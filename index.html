@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Cobranza Escolar</title>
+</head>
+<body>
+    <h2>Sistema de Cobranza y Becas</h2>
+    
+    <label>Promedio (0 - 100):</label>
+    <input type="number" id="promedio"><br><br>
+    
+    <label>Costo de colegiatura ($):</label>
+    <input type="number" id="colegiatura"><br><br>
+    
+    <label>Meses a financiar:</label>
+    <input type="number" id="meses"><br><br>
+    
+    <button onclick="calcular()">Calcular</button>
+    
+    <p id="resultado"></p>
+
+    <script>
+        function calcular() {
+            let promedio = parseFloat(document.getElementById("promedio").value);
+            let colegiatura = parseFloat(document.getElementById("colegiatura").value);
+            let meses = parseInt(document.getElementById("meses").value);
+            let resultado = document.getElementById("resultado");
+            
+            if (promedio >= 86) {
+                let porcentaje = 0;
+                
+                if (promedio >= 95) {
+                    porcentaje = 100;
+                } else if (promedio >= 90) {
+                    porcentaje = 80;
+                } else if (promedio >= 86) {
+                    porcentaje = 60;
+                }
+                
+                let descuento = colegiatura * (porcentaje / 100);
+                let totalPagar = colegiatura - descuento;
+                
+                resultado.innerHTML = "Apto para beca del " + porcentaje + "%.<br>" +
+                                      "Costo original: $" + colegiatura + "<br>" +
+                                      "Costo con descuento: $" + totalPagar;
+            } else {
+                let tasaInteres = 0.05; 
+                let totalConInteres = colegiatura + (colegiatura * tasaInteres);
+                let pagoMensual = totalConInteres / meses;
+                
+                resultado.innerHTML = "No aplica para beca.<br><br>" +
+                                      "<strong>Opción de Financiamiento:</strong><br>" +
+                                      "Costo original (sin interés): $" + colegiatura + "<br>" +
+                                      "Costo total financiado (con 5% de interés): $" + totalConInteres + "<br>" +
+                                      "Pago mensual a " + meses + " meses: $" + pagoMensual.toFixed(2);
+            }
+        }
+    </script>
+</body>
+</html>
